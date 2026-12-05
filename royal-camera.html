@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070709" />
+  <title>Amna Royal HD Camera Studio</title>
+  <style>
+    :root {
+      --bg: #070709;
+      --panel: rgba(20, 20, 26, 0.94);
+      --border: rgba(255, 255, 255, 0.14);
+      --text: #f5f5f7;
+      --muted: #a1a1aa;
+      --gold: #facc15;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #1b1b26, var(--bg) 72%);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .card {
+      width: 100%;
+      max-width: 980px;
+      background: var(--panel);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 28px 70px rgba(0,0,0,0.72);
+    }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      font-size: 1.15rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      font-size: 0.78rem;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #101017;
+    }
+    .install-btn {
+      background: linear-gradient(135deg, #fde047, #eab308);
+      color: #09090b;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .auth-box {
+      max-width: 420px;
+      margin: 28px auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    input, button, select {
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      font-size: 0.92rem;
+    }
+    input, select {
+      background: #0e0e13;
+      color: var(--text);
+    }
+    button {
+      background: #ffffff;
+      color: #09090b;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: #181822;
+      color: var(--text);
+    }
+    .studio { display: none; }
+    .viewport {
+      position: relative;
+      background: #000;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      aspect-ratio: 16 / 9;
+      max-height: 460px;
+      width: 100%;
+    }
+    video, canvas {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .controls {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+    }
+    .slider-group {
+      background: #101016;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .slider-group label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    input[type="range"] { width: 100%; padding: 0; accent-color: #ffffff; }
+    .sticker-bar {
+      margin-top: 12px;
+      background: #101016;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .sticker-bar span {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+    .sticker-btn {
+      padding: 6px 12px;
+      font-size: 0.9rem;
+      background: #1a1a24;
+      color: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .sticker-btn.active {
+      background: #ffffff;
+      color: #09090b;
+    }
+    .actions {
+      margin-top: 14px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .install-note {
+      margin-top: 10px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      background: #101016;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: none;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="top-bar">
+      <div class="brand">👑 ROYAL HD CAMERA STUDIO</div>
+      <div class="top-right">
+        <div class="badge" id="sessionInfo">Local Mode • Zero Leak</div>
+        <button class="install-btn" id="installBtn" onclick="installApp()">⬇ Install App</button>
+      </div>
+    </div>
+
+    <div id="installHelp" class="install-note"></div>
+
+    <div id="loginScreen" class="auth-box">
+      <h2 style="margin:0;">Gmail Session Lock</h2>
+      <p style="margin:0; color:var(--muted); font-size:0.9rem;">
+        Apna Gmail aur local access key darj karein. Yeh sirf aapke laptop browser mein mehfooz rahega.
+      </p>
+      <input type="email" id="gmailInput" placeholder="Enter your Gmail (example@gmail.com)" />
+      <input type="password" id="pinInput" placeholder="Set/Enter local PIN" />
+      <button onclick="unlockStudio()">Unlock Camera Studio</button>
+    </div>
+
+    <div id="studioScreen" class="studio">
+      <div class="viewport">
+        <video id="video" autoplay playsinline class="hidden"></video>
+        <canvas id="canvas"></canvas>
+      </div>
+
+      <div class="controls">
+        <div class="slider-group">
+          <label><span>Filter Preset</span></label>
+          <select id="preset" onchange="applyPreset()">
+            <option value="neat_bright">Neat & Bright</option>
+            <option value="soft_glow">Soft Glow</option>
+            <option value="crisp_hd">Crisp HD</option>
+            <option value="warm_tone">Warm Tone</option>
+            <option value="natural">Natural</option>
+          </select>
+        </div>
+        <div class="slider-group">
+          <label><span>Face Smoothness</span><span id="smVal">25%</span></label>
+          <input type="range" id="smoothness" min="0" max="100" value="25" oninput="renderFrame()" />
+        </div>
+        <div class="slider-group">
+          <label><span>Brightness</span><span id="bVal">118%</span></label>
+          <input type="range" id="brightness" min="70" max="150" value="118" oninput="renderFrame()" />
+        </div>
+        <div class="slider-group">
+          <label><span>Contrast</span><span id="cVal">105%</span></label>
+          <input type="range" id="contrast" min="70" max="150" value="105" oninput="renderFrame()" />
+        </div>
+        <div class="slider-group">
+          <label><span>Saturation</span><span id="sVal">102%</span></label>
+          <input type="range" id="saturate" min="50" max="160" value="102" oninput="renderFrame()" />
+        </div>
+      </div>
+
+      <div class="sticker-bar">
+        <span>Overlay Stickers:</span>
+        <button class="sticker-btn active" onclick="setSticker('none', this)">None</button>
+        <button class="sticker-btn" onclick="setSticker('crown', this)">👑 Royal Crown</button>
+        <button class="sticker-btn" onclick="setSticker('sparkles', this)">✨ Sparkles</button>
+        <button class="sticker-btn" onclick="setSticker('glasses', this)">🕶️ Cool Shades</button>
+        <button class="sticker-btn" onclick="setSticker('hearts', this)">💖 Love Aura</button>
+        <button class="sticker-btn" onclick="setSticker('frame', this)">🖼️ Royal Frame</button>
+      </div>
+
+      <div class="actions">
+        <button onclick="startCamera()">Start Camera</button>
+        <button onclick="capturePhoto()">Capture HD Photo</button>
+        <button class="secondary" onclick="resumeLive()">Live Mode</button>
+        <button class="secondary" onclick="savePhoto()">Save Image</button>
+        <button class="secondary" onclick="lockStudio()">Lock</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Dynamic PWA Manifest so app works both directly and as an installable app
+    (function setupPWA() {
+      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+        <rect width="512" height="512" rx="110" fill="#070709"/>
+        <circle cx="256" cy="272" r="115" fill="none" stroke="#facc15" stroke-width="26"/>
+        <circle cx="256" cy="272" r="52" fill="#ffffff"/>
+        <text x="256" y="128" font-size="76" text-anchor="middle">👑</text>
+      </svg>`;
+      const iconUrl = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(iconSvg)));
+      const manifest = {
+        name: 'Royal HD Camera Studio',
+        short_name: 'RoyalCam',
+        start_url: location.href,
+        display: 'standalone',
+        background_color: '#070709',
+        theme_color: '#070709',
+        icons: [
+          { src: iconUrl, sizes: '192x192', type: 'image/svg+xml' },
+          { src: iconUrl, sizes: '512x512', type: 'image/svg+xml' }
+        ]
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+      const link = document.createElement('link');
+      link.rel = 'manifest';
+      link.href = URL.createObjectURL(blob);
+      document.head.appendChild(link);
+    })();
+
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('installBtn').textContent = '⬇ Install App Now';
+    });
+
+    async function installApp() {
+      const help = document.getElementById('installHelp');
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const choice = await deferredPrompt.userChoice;
+        if (choice.outcome === 'accepted') {
+          document.getElementById('installBtn').textContent = '✔ Installed';
+        }
+        deferredPrompt = null;
+        return;
+      }
+      help.style.display = 'block';
+      if (location.protocol === 'file:') {
+        help.innerHTML = 'Chrome mein direct file khuli hui hai (bina install ke bilkul sahi chalegi). Real app install karne ke liye is file ko <b>GitHub Pages</b> par upload karein ya Chrome ke <b>⋮ Menu → Cast, save, and share → Create shortcut (Open as window)</b> par click karein.';
+      } else {
+        help.innerHTML = 'Chrome ke address bar ke right side par <b>Install icon</b> par click karein ya <b>⋮ Menu → Save and share → Install Royal HD Camera Studio</b> chunein.';
+      }
+    }
+
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    let stream = null;
+    let frozenImage = null;
+    let activeSticker = 'none';
+
+    function unlockStudio() {
+      const email = document.getElementById('gmailInput').value.trim();
+      const pin = document.getElementById('pinInput').value.trim();
+      if (!email || !pin) return alert('Gmail aur PIN dono darj karein.');
+      localStorage.setItem('royal_cam_session', JSON.stringify({ email, pin }));
+      document.getElementById('sessionInfo').textContent = `${email} • Local Only`;
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('studioScreen').style.display = 'block';
+    }
+
+    function lockStudio() {
+      if (stream) stream.getTracks().forEach(t => t.stop());
+      document.getElementById('studioScreen').style.display = 'none';
+      document.getElementById('loginScreen').classList.remove('hidden');
+    }
+
+    function setSticker(type, btn) {
+      activeSticker = type;
+      document.querySelectorAll('.sticker-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderFrame();
+    }
+
+    function applyPreset() {
+      const p = document.getElementById('preset').value;
+      const b = document.getElementById('brightness');
+      const c = document.getElementById('contrast');
+      const s = document.getElementById('saturate');
+      const sm = document.getElementById('smoothness');
+      if (p === 'neat_bright') { b.value = 118; c.value = 105; s.value = 102; sm.value = 30; }
+      else if (p === 'soft_glow') { b.value = 114; c.value = 96; s.value = 112; sm.value = 45; }
+      else if (p === 'crisp_hd') { b.value = 106; c.value = 120; s.value = 108; sm.value = 10; }
+      else if (p === 'warm_tone') { b.value = 110; c.value = 104; s.value = 122; sm.value = 25; }
+      else { b.value = 100; c.value = 100; s.value = 100; sm.value = 0; }
+      renderFrame();
+    }
+
+    async function startCamera() {
+      frozenImage = null;
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: { width: { ideal: 1920 }, height: { ideal: 1080 }, facingMode: 'user' },
+        audio: false
+      });
+      video.srcObject = stream;
+      await video.play();
+      canvas.width = video.videoWidth || 1280;
+      canvas.height = video.videoHeight || 720;
+      requestAnimationFrame(loop);
+    }
+
+    function resumeLive() {
+      frozenImage = null;
+      requestAnimationFrame(loop);
+    }
+
+    function getFilterString() {
+      const b = document.getElementById('brightness').value;
+      const c = document.getElementById('contrast').value;
+      const s = document.getElementById('saturate').value;
+      const sm = document.getElementById('smoothness').value;
+      const p = document.getElementById('preset').value;
+
+      document.getElementById('bVal').textContent = b + '%';
+      document.getElementById('cVal').textContent = c + '%';
+      document.getElementById('sVal').textContent = s + '%';
+      document.getElementById('smVal').textContent = sm + '%';
+
+      const blurPx = (sm / 100) * 1.6;
+      const extra = p === 'warm_tone' ? ' sepia(14%)' : '';
+      return `brightness(${b}%) contrast(${c}%) saturate(${s}%) blur(${blurPx.toFixed(2)}px)${extra}`;
+    }
+
+    function drawStickers() {
+      if (activeSticker === 'none') return;
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.save();
+      ctx.filter = 'none';
+      ctx.textAlign = 'center';
+
+      if (activeSticker === 'crown') {
+        ctx.font = `${Math.round(w * 0.11)}px serif`;
+        ctx.fillText('👑', w * 0.5, h * 0.22);
+      } else if (activeSticker === 'glasses') {
+        ctx.font = `${Math.round(w * 0.14)}px serif`;
+        ctx.fillText('🕶️', w * 0.5, h * 0.46);
+      } else if (activeSticker === 'sparkles') {
+        ctx.font = `${Math.round(w * 0.06)}px serif`;
+        ctx.fillText('✨', w * 0.22, h * 0.25);
+        ctx.fillText('✨', w * 0.78, h * 0.28);
+        ctx.fillText('✨', w * 0.28, h * 0.78);
+        ctx.fillText('✨', w * 0.74, h * 0.75);
+      } else if (activeSticker === 'hearts') {
+        ctx.font = `${Math.round(w * 0.055)}px serif`;
+        ctx.fillText('💖', w * 0.25, h * 0.22);
+        ctx.fillText('💕', w * 0.75, h * 0.22);
+        ctx.fillText('💖', w * 0.5, h * 0.16);
+      } else if (activeSticker === 'frame') {
+        ctx.strokeStyle = 'rgba(255, 215, 100, 0.85)';
+        ctx.lineWidth = Math.max(8, w * 0.012);
+        ctx.strokeRect(20, 20, w - 40, h - 40);
+        ctx.font = `600 ${Math.round(w * 0.025)}px sans-serif`;
+        ctx.fillStyle = 'rgba(255, 235, 170, 0.95)';
+        ctx.fillText('✦ ROYAL HD STUDIO ✦', w * 0.5, h - 38);
+      }
+      ctx.restore();
+    }
+
+    function renderFrame() {
+      const source = frozenImage || (video.readyState >= 2 ? video : null);
+      if (!source) return;
+
+      ctx.save();
+      ctx.filter = 'none';
+      ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
+      ctx.restore();
+
+      const sm = Number(document.getElementById('smoothness').value);
+      ctx.save();
+      ctx.filter = getFilterString();
+      ctx.globalAlpha = sm > 0 ? 0.78 : 1;
+      ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
+      ctx.restore();
+
+      drawStickers();
+    }
+
+    function loop() {
+      if (!frozenImage && video.readyState >= 2) {
+        renderFrame();
+      }
+      requestAnimationFrame(loop);
+    }
+
+    function capturePhoto() {
+      renderFrame();
+      const img = new Image();
+      img.src = canvas.toDataURL('image/png');
+      img.onload = () => {
+        frozenImage = img;
+      };
+    }
+
+    function savePhoto() {
+      renderFrame();
+      const link = document.createElement('a');
+      link.download = `royal-hd-${Date.now()}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+  </script>
+</body>
+</html>
